@@ -125,6 +125,26 @@ test('delegates to the workspace-pinned @rness/cli when versions differ', async 
     /^rness: delegating to @rness\/cli 9\.9\.9 \(.*dist\/index\.js\)\n/
   )
 
+  const delegatedVersion = await execFileP(
+    process.execPath,
+    [binPath, '--version'],
+    { cwd }
+  )
+  assert.match(
+    delegatedVersion.stdout.trim(),
+    /^9\.9\.9 \(pinned in \.rness\/package\.json; this install is \d+\.\d+\.\d+\)$/
+  )
+
+  const bypassedVersion = await execFileP(
+    process.execPath,
+    [binPath, '--version'],
+    {
+      cwd,
+      env: { ...process.env, RNESS_NO_DELEGATE: '1' },
+    }
+  )
+  assert.match(bypassedVersion.stdout.trim(), /^\d+\.\d+\.\d+$/)
+
   const create = (await execFileP(
     process.execPath,
     [binPath, 'create', '--org', 'acme'],

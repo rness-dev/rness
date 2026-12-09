@@ -46,6 +46,12 @@ async function main(): Promise<number> {
     ? null
     : await findDelegate(process.cwd(), VERSION)
   if (delegate !== null) {
+    if (argv.length === 1 && (argv[0] === '--version' || argv[0] === '-v')) {
+      process.stdout.write(
+        `${delegate.version} (pinned in .rness/package.json; this install is ${VERSION})\n`
+      )
+      return 0
+    }
     const broken = (reason: string): Error =>
       new Error(
         `@rness/cli ${delegate.version} pinned in ${delegate.root}/.rness is not installed correctly (${reason}); reinstall in .rness/`
